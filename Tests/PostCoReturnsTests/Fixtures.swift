@@ -1,6 +1,6 @@
 import Foundation
 
-/// Made-up API answers for the offline tests. No store, order or shopper here is real.
+/// Made-up API answers for the offline tests. No store, order or customer here is real.
 enum Recorded {
     private static let token = "synthetic-token-001"
     private static let expiry = "2030-01-01T00:00:00Z"

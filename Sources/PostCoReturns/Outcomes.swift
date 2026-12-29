@@ -25,15 +25,15 @@ public struct OutcomeStatus: RawRepresentable, Decodable, Hashable, Sendable {
     public static let alreadyCancelled = Self(rawValue: "already_cancelled")
 }
 
-/// The store's words for the shopper. Show `texts`; printing this value hides them.
-public struct ShopperMessages: Decodable, Sendable, CustomStringConvertible, CustomReflectable {
+/// The store's words for the customer. Show `texts`; printing this value hides them.
+public struct CustomerMessages: Decodable, Sendable, CustomStringConvertible, CustomReflectable {
     public let texts: [String]
 
     public init(from decoder: Decoder) throws {
         texts = try decoder.singleValueContainer().decode([String].self)
     }
 
-    public var description: String { "ShopperMessages(redacted)" }
+    public var description: String { "CustomerMessages(redacted)" }
     public var customMirror: Mirror { Mirror(self, children: [:]) }
 }
 
@@ -165,7 +165,7 @@ public struct Shipping: Decodable, Sendable {
     /// Present for exchanges only. When true, `quote` accepts another replacement address.
     public let canEditReplacementAddress: Bool?
     public let fromAddress: PostalAddress?
-    public let messages: ShopperMessages?
+    public let messages: CustomerMessages?
     /// Send back with a corrected address. Nil when the address cannot be edited.
     public let addressFingerprint: String?
     public let nextAction: NextAction
@@ -184,7 +184,7 @@ public struct ShippingAnswer: Decodable, Sendable, ContractChecked {
 
 public struct Quote: Decodable, Sendable {
     public struct Balance: Decodable, Sendable {
-        /// `even`, `due` (the shopper pays) or `refund` (the shop pays).
+        /// `even`, `due` (the customer pays) or `refund` (the shop pays).
         public let direction: String
         public let amount: Money
     }
@@ -252,7 +252,7 @@ public struct QuoteOutcome: Decodable, Sendable {
     public let paymentNeeded: Bool?
     public let inputs: [RequiredInput]?
     /// Why the items cannot be returned, when `code` is `items_not_returnable`.
-    public let messages: ShopperMessages?
+    public let messages: CustomerMessages?
     public let nextAction: NextAction
 }
 
@@ -278,7 +278,7 @@ public struct Submission: Decodable, Sendable {
     public let quote: Quote?
     public let address: PostalAddress?
     public let inputs: [RequiredInput]?
-    public let messages: ShopperMessages?
+    public let messages: CustomerMessages?
     public let nextAction: NextAction
 
     /// Only these two mean the return is in.

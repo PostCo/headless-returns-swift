@@ -201,7 +201,7 @@ final class RegressionTests: XCTestCase {
         XCTAssertFalse(dumped.contains("PRIVATE"), dumped)
     }
 
-    func testShopperValuesAreNotPrinted() async throws {
+    func testCustomerValuesAreNotPrinted() async throws {
         StubProtocol.script([Recorded.reply("lookupResumed")])
         let found = try await makeClient().lookUp(order: "7001", emailOrPhone: "a@example.com")
         let values: [Any] = [

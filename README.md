@@ -1,25 +1,25 @@
 # PostCoReturns
 
 A Swift package for PostCo's Headless Returns API, for your iOS app. You draw the screens. PostCo decides
-what the shopper can do next, and the package tells you which step that is.
+what the customer can do next, and the package tells you which step that is.
 
 It uses your store's **public app key** (`pk_...`) and talks to PostCo from the phone, with no server of
 yours in between. It needs iOS 15 or macOS 12, and depends only on Foundation.
 
 ## Developer preview
 
-`0.1.0-preview.1` is a developer preview, and its Swift API may change. **Live API access is restricted.**
+`0.1.0-preview.2` is a developer preview, and its Swift API may change. **Live API access is restricted.**
 To call a real store you need a public app key and an API address from PostCo. You can read the code, build
 it and run the [offline demonstration](#offline-demonstration) without them.
 
 ## Install
 
 In Xcode, choose **File > Add Package Dependencies**, enter
-`https://github.com/PostCo/headless-returns-swift` and pick the exact version `0.1.0-preview.1`. In
+`https://github.com/PostCo/headless-returns-swift` and pick the exact version `0.1.0-preview.2`. In
 `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/PostCo/headless-returns-swift", exact: "0.1.0-preview.1")
+.package(url: "https://github.com/PostCo/headless-returns-swift", exact: "0.1.0-preview.2")
 // target dependency:
 .product(name: "PostCoReturns", package: "headless-returns-swift")
 ```
@@ -47,8 +47,8 @@ refuses any key that does not start with `pk_`.
 import Foundation
 import PostCoReturns
 
-/// Refunds the first eligible item of an order and returns what to show the shopper.
-/// `confirm` shows the price and returns the shopper's yes or no.
+/// Refunds the first eligible item of an order and returns what to show the customer.
+/// `confirm` shows the price and returns the customer's yes or no.
 func refundFirstItem(
     client: ReturnsClient,
     order: String,
@@ -65,7 +65,7 @@ func refundFirstItem(
 
     if case .answerQuestions(stage: 1, _) = step {
         let asked = try await session.questions(for: draft)
-        // Draw `asked.questions.inputs` and send what the shopper picks.
+        // Draw `asked.questions.inputs` and send what the customer picks.
         if !asked.questions.inputs.isEmpty { return web }
         let saved = try await session.answerQuestions([], for: asked.return)
         (draft, step) = (saved.return, saved.nextStep)
@@ -81,7 +81,7 @@ func refundFirstItem(
     guard let unit = foundUnit else { return "Nothing on this order can be returned" }
     let picked = try await session.selectItem(unitRef: unit.ref, in: listed.return)
 
-    // Let the shopper choose. This takes the first reason that needs no photo and no note.
+    // Let the customer choose. This takes the first reason that needs no photo and no note.
     guard picked.nextStep == .chooseReason,
           let reason = picked.item.requirements.reasons.first(where: { $0.images == "none" && $0.note == "none" })
     else { return web }
@@ -145,8 +145,8 @@ what was just refused or priced.
 | `editReturnAddress`                         | `shippingMethods(for:correcting:)`                                       |
 | `chooseExchangeShipping`                    | `quote` again with an `exchangeShipping` option from the last quote      |
 | `reviewQuote`                               | `quote`                                                                  |
-| `quoteWithReturnAddress`                    | `quote` with `replacement: .useReturnAddress`, after telling the shopper |
-| `submit`                                    | `submit`, after the shopper says yes                                     |
+| `quoteWithReturnAddress`                    | `quote` with `replacement: .useReturnAddress`, after telling the customer |
+| `submit`                                    | `submit`, after the customer says yes                                     |
 | `reloadReturn`, `reloadItem`, `reloadItems` | `status`, `item` or `items`                                              |
 | `viewStatus`                                | Show the return (`status`)                                               |
 | `contactStore`                              | Offer your store's contact details                                       |
@@ -158,7 +158,7 @@ withdrawal, a detail the package cannot send, or PostCo asking for it.
 
 **Required inputs come first.** When an answer asks for something the app cannot send, such as
 `bank_account`, its `nextStep` is `openReturnCenter`, whatever the answer's `next_action` says. When
-`submit` needs the shopper to confirm the replacement address, `needsExchangeAddressConfirmation` is true
+`submit` needs the customer to confirm the replacement address, `needsExchangeAddressConfirmation` is true
 and `submit` refuses to send until you pass `confirmedExchangeAddress: true`.
 
 **Refusals.** When an order cannot be returned at all, the error's `recovery` is `orderNotEligible` and
@@ -170,14 +170,14 @@ returned, the quote, submission or shipping answer carries `messages`; show `mes
 exchange, `canEditReplacementAddress` says whether `quote` takes another replacement address, and
 `replacementAddress` is where it goes when that differs from `fromAddress`.
 
-**Check the status after submitting.** Call `status` after every submit, before you tell the shopper that
+**Check the status after submitting.** Call `status` after every submit, before you tell the customer that
 nothing more is needed. An invoice can be due while the return only says `view_status`;
 `ReturnStatus.nextStep` then answers `openReturnCenter(.payment)`. If `status` itself fails after a
 committed submit, do not submit again: read the status later.
 
 **Questions for one resolution.** `replacements` or `chooseResolution` can answer
 `answerQuestions(stage: 4, method:)`. Draw that answer's `requiredInputs` and pass the method to
-`answerItemQuestions`. Optional inputs never send the shopper to the web; a required one the package does
+`answerItemQuestions`. Optional inputs never send the customer to the web; a required one the package does
 not know does.
 
 **Clearing a note.** Pass `note: ""` to `chooseReason`. Nil leaves the note out.
@@ -203,7 +203,7 @@ the order up again. Redirects are refused, so the key never follows one to anoth
 
 ## Limitations
 
-Version 0.1 does not do these. Send the shopper to the web return center:
+Version 0.1 does not do these. Send the customer to the web return center:
 
 - Card payment and bank transfer details.
 - Reason photos, the fit step, a different product from the catalog, and exchanges in your online store.

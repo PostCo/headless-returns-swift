@@ -12,7 +12,7 @@ final class JourneyTests: XCTestCase {
 
         let configuration = try await client.storeConfiguration()
         XCTAssertTrue(configuration.available)
-        let found = try await client.lookUp(order: " 7001 ", emailOrPhone: "shopper@example.com")
+        let found = try await client.lookUp(order: " 7001 ", emailOrPhone: "customer@example.com")
         XCTAssertNil(found.existingReturn)
         XCTAssertFalse(found.hasWithdrawalConflict)
         let session = found.session
@@ -76,7 +76,7 @@ final class JourneyTests: XCTestCase {
         XCTAssertNil(seen[0].headers["X-Headless-Session"])
         XCTAssertNil(seen[1].headers["X-Headless-Session"])
         XCTAssertEqual(seen[1].json["order"] as? String, "7001")
-        XCTAssertEqual(seen[1].json["email_or_phone"] as? String, "shopper@example.com")
+        XCTAssertEqual(seen[1].json["email_or_phone"] as? String, "customer@example.com")
         XCTAssertEqual(seen[2].headers["X-Headless-Session"], "synthetic-token-001")
         XCTAssertEqual(seen[3].headers["X-Headless-Session"], "synthetic-token-002")
         XCTAssertEqual(seen[5].url.query, "page=1")

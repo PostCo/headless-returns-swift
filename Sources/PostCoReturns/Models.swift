@@ -106,7 +106,7 @@ public struct Offer: Decodable, Sendable {
     public let bonus: Money
     public let total: Money
 
-    /// Nil for a choice the app cannot make, such as bank transfer: send the shopper to the web.
+    /// Nil for a choice the app cannot make, such as bank transfer: send the customer to the web.
     public var resolution: Resolution? { Resolution(method: method) }
 }
 

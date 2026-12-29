@@ -29,7 +29,7 @@ public enum WebReason: Equatable, Sendable {
 
 public struct PendingSubmission: Equatable, Sendable {
     public let quoteFingerprint: String
-    /// Show the replacement address and get the shopper's yes before submitting.
+    /// Show the replacement address and get the customer's yes before submitting.
     public let needsExchangeAddressConfirmation: Bool
 }
 
@@ -50,7 +50,7 @@ public enum ReturnStep: Equatable, Sendable {
     case chooseExchangeShipping
     case reviewItems
     case reviewQuote(shippingMethodID: String?)
-    /// The saved replacement address cannot be used. Tell the shopper, then quote with
+    /// The saved replacement address cannot be used. Tell the customer, then quote with
     /// `replacement: .useReturnAddress`; quoting without it is refused again.
     case quoteWithReturnAddress(shippingMethodID: String?)
     case submit(PendingSubmission)

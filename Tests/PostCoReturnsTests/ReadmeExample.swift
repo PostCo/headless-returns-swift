@@ -1,8 +1,8 @@
 import Foundation
 import PostCoReturns
 
-/// Refunds the first eligible item of an order and returns what to show the shopper.
-/// `confirm` shows the price and returns the shopper's yes or no.
+/// Refunds the first eligible item of an order and returns what to show the customer.
+/// `confirm` shows the price and returns the customer's yes or no.
 func refundFirstItem(
     client: ReturnsClient,
     order: String,
@@ -19,7 +19,7 @@ func refundFirstItem(
 
     if case .answerQuestions(stage: 1, _) = step {
         let asked = try await session.questions(for: draft)
-        // Draw `asked.questions.inputs` and send what the shopper picks.
+        // Draw `asked.questions.inputs` and send what the customer picks.
         if !asked.questions.inputs.isEmpty { return web }
         let saved = try await session.answerQuestions([], for: asked.return)
         (draft, step) = (saved.return, saved.nextStep)
@@ -35,7 +35,7 @@ func refundFirstItem(
     guard let unit = foundUnit else { return "Nothing on this order can be returned" }
     let picked = try await session.selectItem(unitRef: unit.ref, in: listed.return)
 
-    // Let the shopper choose. This takes the first reason that needs no photo and no note.
+    // Let the customer choose. This takes the first reason that needs no photo and no note.
     guard picked.nextStep == .chooseReason,
           let reason = picked.item.requirements.reasons.first(where: { $0.images == "none" && $0.note == "none" })
     else { return web }

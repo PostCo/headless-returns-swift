@@ -41,7 +41,7 @@ public struct ReturnsClient: Sendable, CustomStringConvertible, CustomReflectabl
         return envelope.configuration
     }
 
-    /// Verifies the shopper against an order and opens a 30 minute session.
+    /// Verifies the customer against an order and opens a 30 minute session.
     public func lookUp(order: String, emailOrPhone: String) async throws -> Lookup {
         let body = LookupBody(
             order: try Input.lookup(order, max: 64, field: "order"),

@@ -1,6 +1,6 @@
 import Foundation
 
-/// One shopper's 30 minute session, held in memory only. Every write sends the passed return's revision.
+/// One customer's 30 minute session, held in memory only. Every write sends the passed return's revision.
 public actor ReturnsSession: CustomStringConvertible, CustomReflectable {
     private let transport: Transport
     private var token: String
@@ -138,7 +138,7 @@ public actor ReturnsSession: CustomStringConvertible, CustomReflectable {
         return try await call(.post, ["returns", draft.id, "quote"], body: body)
     }
 
-    /// Call after the shopper confirms the quoted price. Never call it again without reading the answer.
+    /// Call after the customer confirms the quoted price. Never call it again without reading the answer.
     public func submit(
         _ pending: PendingSubmission,
         for draft: Return,
